@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/setuptests.ts","./src/__tests__/portals.test.tsx","./src/api/client.ts","./src/components/common.tsx","./src/components/investigationpanel.tsx","./src/pages/businessportal.tsx","./src/pages/customerserviceportal.tsx","./src/pages/opsportal.tsx"],"version":"5.9.3"}

@@ -22,6 +22,7 @@ web/dist/
 web/.vite/
 web/playwright-report/
 web/test-results/
+*.tsbuildinfo
 
 # OS / Editor
 .DS_Store

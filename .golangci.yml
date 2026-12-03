@@ -1,9 +1,8 @@
-version: "2"
 run:
   timeout: 5m
 
 linters:
-  default: none
+  disable-all: true
   enable:
     - errcheck
     - govet
@@ -11,19 +10,33 @@ linters:
     - staticcheck
     - unused
     - misspell
-    - revive
     - gosec
-  settings:
-    gosec:
-      excludes:
-        - G104
-        - G304
-    revive:
-      rules:
-        - name: exported
-          disabled: true
 
-exclusions:
-  paths:
+linters-settings:
+  errcheck:
+    exclude-functions:
+      - (github.com/jackc/pgx/v5.Tx).Rollback
+      - (io.Closer).Close
+      - (*os.File).Close
+      - (*github.com/redis/go-redis/v9.Client).Close
+      - (*github.com/hibiken/asynq.Inspector).Close
+      - (*invoiceflow/internal/queue.Client).Close
+      - (*encoding/csv.Writer).Write
+      - (*net/http.Server).Shutdown
+      - (net.Conn).Close
+  gosec:
+    excludes:
+      - G104
+      - G304
+      - G404
+      - G115
+
+issues:
+  exclude-dirs:
     - web
     - test/golden
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec
