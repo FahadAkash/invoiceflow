@@ -50,7 +50,7 @@ func main() {
 
 	report := renderReport([]profileResult{p1, p2, p3})
 	_ = os.MkdirAll(filepath.Dir(*outPath), 0o755)
-	if err := os.WriteFile(*outPath, []byte(report), 0o644); err != nil {
+	if err := os.WriteFile(*outPath, []byte(report), 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "write benchmarks: %v\n", err)
 		os.Exit(1)
 	}

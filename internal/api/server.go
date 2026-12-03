@@ -586,15 +586,12 @@ func (s *Server) handleOpsThroughput(c echo.Context) error {
 func (s *Server) handleOpsLHDN(c echo.Context) error {
 	stateLabel := "CLOSED"
 	stateVal := 0
-	if s.d.Circuit != nil {
-		for _, eid := range claims(c).EntityIDs {
-			stateVal = s.d.Circuit.State(c.Request().Context(), eid)
-			if stateVal == lhdn.CircuitOpen {
-				stateLabel = "OPEN"
-			} else if stateVal == lhdn.CircuitHalfOpen {
-				stateLabel = "HALF_OPEN"
-			}
-			break
+	if s.d.Circuit != nil && len(claims(c).EntityIDs) > 0 {
+		stateVal = s.d.Circuit.State(c.Request().Context(), claims(c).EntityIDs[0])
+		if stateVal == lhdn.CircuitOpen {
+			stateLabel = "OPEN"
+		} else if stateVal == lhdn.CircuitHalfOpen {
+			stateLabel = "HALF_OPEN"
 		}
 	}
 	return c.JSON(http.StatusOK, map[string]any{

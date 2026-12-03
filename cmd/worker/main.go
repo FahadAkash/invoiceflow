@@ -37,7 +37,7 @@ func main() {
 	metrics := obs.NewMetrics(nil)
 	shutdownTracer, err := obs.InitTracer(ctx, "invoiceflow-worker", cfg.OTLPEndpoint)
 	if err == nil && shutdownTracer != nil {
-		defer shutdownTracer(context.Background())
+		defer func() { _ = shutdownTracer(context.Background()) }()
 	}
 
 	pg, err := postgres.NewStore(ctx, cfg.PostgresDSN)

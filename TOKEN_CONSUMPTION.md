@@ -2,7 +2,7 @@
 
 This file records the **observed LLM token consumption** used to design, implement, test, and verify the **InvoiceFlow + InvoiceIQ** repository, alongside runtime token telemetry from the InvoiceIQ golden evaluation suite.
 
-> **Last Generated (UTC)**: `2026-12-03T06:26:55Z`  
+> **Last Generated (UTC)**: `2026-12-03T06:29:23Z`  
 > **Telemetry Source**: `transcript.jsonl` (parsed by [`scripts/track_tokens.py`](./scripts/track_tokens.py))
 
 ---
@@ -11,20 +11,20 @@ This file records the **observed LLM token consumption** used to design, impleme
 
 | Metric | Observed Count | Notes |
 | :--- | ---: | :--- |
-| Model Planner Turns | `67` | Recorded `PLANNER_RESPONSE` turns up to report generation |
-| Uncached Input Tokens | `1,110,640` | Fresh prompt / context tokens billed |
-| Cache Read Tokens | `17,183,965` | Prompt-cache hit tokens across iterations |
-| Output Tokens | `248,155` | Generated reasoning, plans, code, and tool calls |
-| **Non-Cached Tokens (Input + Output)** | **`1,358,795`** | Uncached input + generated output |
-| **Total Context Volume (Input + Cache Read + Output)** | **`18,542,760`** | Total tokens processed across all steps |
+| Model Planner Turns | `70` | Recorded `PLANNER_RESPONSE` turns up to report generation |
+| Uncached Input Tokens | `1,121,162` | Fresh prompt / context tokens billed |
+| Cache Read Tokens | `18,459,423` | Prompt-cache hit tokens across iterations |
+| Output Tokens | `249,566` | Generated reasoning, plans, code, and tool calls |
+| **Non-Cached Tokens (Input + Output)** | **`1,370,728`** | Uncached input + generated output |
+| **Total Context Volume (Input + Cache Read + Output)** | **`19,830,151`** | Total tokens processed across all steps |
 
 ### Breakdown by Model
 
 | Model | Calls | Uncached Input | Cache Read | Output | Total Context |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `gemini-4-hydrogen-xhigh` | `67` | `1,110,640` | `17,183,965` | `248,155` | `18,542,760` |
+| `gemini-4-hydrogen-xhigh` | `70` | `1,121,162` | `18,459,423` | `249,566` | `19,830,151` |
 
-- **Session Window (UTC)**: `2026-12-03T05:02:47Z` -> `2026-12-03T06:26:31Z`
+- **Session Window (UTC)**: `2026-12-03T05:02:47Z` -> `2026-12-03T06:28:27Z`
 - **Finalization Note**: Because this report is generated inside the final verification pass prior to the closing turn, the closing summary turn itself adds a small trailing delta (~1 turn) after commit.
 
 ---

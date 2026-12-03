@@ -72,8 +72,6 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-type contextKey struct{}
-
 // IssueToken signs a short-lived JWT for local OIDC/demo personas and service accounts.
 func IssueToken(secret, issuer, email, role string, entityIDs []string, ttl time.Duration) (string, error) {
 	if ttl <= 0 {
