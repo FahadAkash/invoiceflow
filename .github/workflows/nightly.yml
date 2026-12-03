@@ -1,0 +1,23 @@
+name: Nightly Verification
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: Contract tests against official-shape fixtures
+        run: go test -race -count=1 ./test/contract/...
+      - name: InvoiceIQ 220-case golden & adversarial eval
+        run: go run ./cmd/iq-eval
+      - name: Load smoke test
+        run: go run ./cmd/loadgen
+      - name: Audit hash-chain integrity tests
+        run: go test -race -count=1 ./internal/audit/...

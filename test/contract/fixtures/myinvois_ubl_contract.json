@@ -1,0 +1,17 @@
+{
+  "schemaNote": "Representative MyInvois UBL 2.1 JSON submission shape fixture for contract drift testing (mock/demo only; verify against https://sdk.myinvois.hasil.gov.my/ before real use).",
+  "expectedTopKeys": ["_D", "Invoice"],
+  "expectedInvoiceKeys": [
+    "ID",
+    "IssueDate",
+    "IssueTime",
+    "InvoiceTypeCode",
+    "DocumentCurrencyCode",
+    "AccountingSupplierParty",
+    "AccountingCustomerParty",
+    "TaxTotal",
+    "LegalMonetaryTotal",
+    "InvoiceLine"
+  ],
+  "requiredTypeCodes": ["01", "02", "03"]
+}

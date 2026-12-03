@@ -1,0 +1,25 @@
+{
+  "title": "InvoiceFlow - Queues & Workers",
+  "uid": "invoiceflow-queues",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Queue Depth by State",
+      "type": "timeseries",
+      "targets": [{ "expr": "invoiceflow_queue_depth" }]
+    },
+    {
+      "id": 2,
+      "title": "Task Duration p95",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, task_type) (rate(invoiceflow_task_duration_seconds_bucket[5m])))" }]
+    },
+    {
+      "id": 3,
+      "title": "Dead Letter Total",
+      "type": "stat",
+      "targets": [{ "expr": "sum(invoiceflow_dead_letter_total)" }]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "InvoiceFlow - LHDN Health",
+  "uid": "invoiceflow-lhdn",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Circuit Breaker State",
+      "type": "stat",
+      "targets": [{ "expr": "max(invoiceflow_circuit_state)" }]
+    },
+    {
+      "id": 2,
+      "title": "LHDN Requests by Class",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (status_class) (rate(invoiceflow_lhdn_requests_total[1m]))" }]
+    },
+    {
+      "id": 3,
+      "title": "Rate Limit Waits",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum(rate(invoiceflow_rate_limit_waits_total[1m]))" }]
+    }
+  ]
+}

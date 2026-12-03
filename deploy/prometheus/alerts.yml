@@ -1,0 +1,62 @@
+groups:
+  - name: invoiceflow-slos
+    rules:
+      - alert: ReadyToSubmitBacklogHigh
+        expr: invoiceflow_backlog_age_seconds{status="READY_TO_SUBMIT"} > 600 and max(invoiceflow_circuit_state) == 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "READY_TO_SUBMIT backlog age exceeds 10 minutes while circuit is closed"
+
+      - alert: LHDNCircuitOpenWarn
+        expr: max(invoiceflow_circuit_state) == 2
+        for: 5m
+        labels:
+          severity: warn
+        annotations:
+          summary: "LHDN circuit breaker open for >5 minutes"
+
+      - alert: LHDNCircuitOpenPage
+        expr: max(invoiceflow_circuit_state) == 2
+        for: 30m
+        labels:
+          severity: page
+        annotations:
+          summary: "LHDN circuit breaker open for >30 minutes"
+
+      - alert: DeadLetterGrowthTicket
+        expr: increase(invoiceflow_dead_letter_total[15m]) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Dead-letter task count grew in last 15m"
+
+      - alert: DeadLetterHighPage
+        expr: sum(invoiceflow_queue_depth{state="archived"}) > 50
+        labels:
+          severity: page
+        annotations:
+          summary: "Dead-letter archived count exceeds 50"
+
+      - alert: OutboxLagHigh
+        expr: invoiceflow_outbox_lag_seconds > 600
+        for: 5m
+        labels:
+          severity: warn
+        annotations:
+          summary: "Webhook outbox lag exceeds 10 minutes"
+
+      - alert: AuditChainVerificationFailure
+        expr: increase(invoiceflow_audit_verify_failures_total[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: Audit hash-chain tamper verification failure detected"
+
+      - alert: AIVerifierViolationRateHigh
+        expr: rate(invoiceflow_ai_verifier_violations_total[1h]) / clamp_min(rate(invoiceflow_ai_investigations_total[1h]), 0.001) > 0.10
+        labels:
+          severity: warn
+        annotations:
+          summary: "InvoiceIQ verifier violation rate >10% over 1h"

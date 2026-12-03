@@ -1,0 +1,25 @@
+{
+  "title": "InvoiceFlow - Business KPIs",
+  "uid": "invoiceflow-kpis",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Duplicates Prevented",
+      "type": "stat",
+      "targets": [{ "expr": "sum by (kind) (invoiceflow_duplicates_prevented_total)" }]
+    },
+    {
+      "id": 2,
+      "title": "Outbox Lag (s)",
+      "type": "stat",
+      "targets": [{ "expr": "invoiceflow_outbox_lag_seconds" }]
+    },
+    {
+      "id": 3,
+      "title": "Audit Verification Failures (Must Stay 0)",
+      "type": "stat",
+      "targets": [{ "expr": "invoiceflow_audit_verify_failures_total" }]
+    }
+  ]
+}

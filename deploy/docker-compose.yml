@@ -1,0 +1,224 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: invoiceflow
+      POSTGRES_PASSWORD: invoiceflow_dev
+      POSTGRES_DB: invoiceflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../migrations/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+      - ../migrations/0002_ai_tables.sql:/docker-entrypoint-initdb.d/0002_ai_tables.sql:ro
+      - ../migrations/0003_seed_demo.sql:/docker-entrypoint-initdb.d/0003_seed_demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceflow -d invoiceflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin &&
+      mc mb --ignore-existing local/invoiceflow
+      "
+
+  mock-lhdn:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: mock-lhdn
+    environment:
+      HTTP_ADDR: ":8090"
+    ports:
+      - "8090:8090"
+
+  mock-sap:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: mock-sap
+    environment:
+      HTTP_ADDR: ":8091"
+      API_BASE_URL: "http://api:8080"
+      SAP_WEBHOOK_SECRET: "demo-sap-webhook-secret"
+    ports:
+      - "8091:8091"
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      HTTP_ADDR: ":8080"
+      POSTGRES_DSN: "postgres://invoiceflow:invoiceflow_dev@postgres:5432/invoiceflow?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      MINIO_ENDPOINT: "minio:9000"
+      LHDN_BASE_URL: "http://mock-lhdn:8090"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+    ports:
+      - "8080:8080"
+
+  worker-core:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DSN: "postgres://invoiceflow:invoiceflow_dev@postgres:5432/invoiceflow?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      MINIO_ENDPOINT: "minio:9000"
+      LHDN_BASE_URL: "http://mock-lhdn:8090"
+      WORKER_QUEUES: "submit:6,poll:5,core:4,notify:2,ai:1,reconcile:1"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+
+  worker-pdf:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DSN: "postgres://invoiceflow:invoiceflow_dev@postgres:5432/invoiceflow?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      MINIO_ENDPOINT: "minio:9000"
+      WORKER_QUEUES: "pdf:1"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+
+  scheduler:
+    build:
+      context: ..
+      dockerfile: deploy/docker/go.Dockerfile
+      args:
+        CMD: scheduler
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: "postgres://invoiceflow:invoiceflow_dev@postgres:5432/invoiceflow?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      LHDN_BASE_URL: "http://mock-lhdn:8090"
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/docker/web.Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+    ports:
+      - "3100:3100"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.118.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel/collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+
+  asynqmon:
+    image: hibiken/asynqmon:latest
+    command: ["--redis-addr=redis:6379", "--port=8082"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

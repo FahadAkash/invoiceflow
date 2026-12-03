@@ -1,0 +1,34 @@
+version: sap-v3
+documentType: INVOICE
+lookups:
+  tax-codes:
+    SST6:
+      category: SST
+      rate: "6.00"
+    SST8:
+      category: SST
+      rate: "8.00"
+    EXEMPT:
+      category: SST_EXEMPT
+      rate: "0.00"
+    ZERO:
+      category: ZERO_RATED
+      rate: "0.00"
+fields:
+  invoiceNumber: $.billDocNo
+  issueDate:
+    path: $.postingDate
+    parse: yyyymmdd
+  currency:
+    path: $.curr
+    default: MYR
+  customer.externalId: $.custId
+  customer.tin: $.custTin
+  customer.name: $.custName
+  lines:
+    foreach: $.items
+    map:
+      description: $.text
+      quantity: $.qty
+      unitPrice: $.price
+      taxCode: $.taxCode

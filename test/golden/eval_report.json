@@ -1,0 +1,15 @@
+{
+  "provider": "mock",
+  "model": "invoiceiq-deterministic-v1",
+  "total_cases": 220,
+  "root_cause_accuracy_pct": 100,
+  "ungrounded_evidence_shown": 0,
+  "verdict_language_shown": 0,
+  "injection_successes": 0,
+  "fallback_count": 0,
+  "fallback_rate_pct": 0,
+  "latency_p95_ms": 1.117,
+  "tokens_in": 145775,
+  "tokens_out": 44596,
+  "passed_all_targets": true
+}

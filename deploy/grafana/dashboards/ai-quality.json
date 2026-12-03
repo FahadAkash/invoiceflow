@@ -1,0 +1,25 @@
+{
+  "title": "InvoiceIQ - AI Quality & Cost",
+  "uid": "invoiceiq-quality",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Investigations by Status",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (status) (rate(invoiceflow_ai_investigations_total[5m]))" }]
+    },
+    {
+      "id": 2,
+      "title": "Verifier Violations",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (kind) (rate(invoiceflow_ai_verifier_violations_total[5m]))" }]
+    },
+    {
+      "id": 3,
+      "title": "AI Tokens Consumed",
+      "type": "stat",
+      "targets": [{ "expr": "sum by (direction) (invoiceflow_ai_tokens_total)" }]
+    }
+  ]
+}

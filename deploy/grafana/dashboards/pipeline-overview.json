@@ -1,0 +1,25 @@
+{
+  "title": "InvoiceFlow - Pipeline Overview",
+  "uid": "invoiceflow-pipeline",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ingest Rate",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum(rate(invoiceflow_invoices_ingested_total[1m]))" }]
+    },
+    {
+      "id": 2,
+      "title": "State Transitions / sec",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (to) (rate(invoiceflow_state_transitions_total[1m]))" }]
+    },
+    {
+      "id": 3,
+      "title": "End-to-End p95 Latency",
+      "type": "stat",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(invoiceflow_end_to_end_seconds_bucket[5m])))" }]
+    }
+  ]
+}
